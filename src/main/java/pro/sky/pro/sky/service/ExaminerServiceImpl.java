@@ -10,14 +10,19 @@ import java.util.*;
 @Service
 public abstract class ExaminerServiceImpl implements QuestionService {
 
-
     private final List<Question> questions = new ArrayList<>();
+    private final Random random = new Random();
 
-    public ExaminerServiceImpl() {}
+    public ExaminerServiceImpl() {
+    }
 
     @Override
     public List<Question> generateExam(int count) {
         int totalAvailableQuestions = questions.size();
+
+        if (totalAvailableQuestions == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Нет доступных вопросов.");
+        }
 
         if (count > totalAvailableQuestions) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -25,9 +30,8 @@ public abstract class ExaminerServiceImpl implements QuestionService {
                             "), чем доступно (" + totalAvailableQuestions + ").");
         }
 
-        Set<Question> uniqueQuestions = new LinkedHashSet<>();
+        Set<Question> uniqueQuestions = new HashSet<>();
 
-        Random random = new Random();
         while (uniqueQuestions.size() < count) {
             Question randomQuestion = questions.get(random.nextInt(totalAvailableQuestions));
             uniqueQuestions.add(randomQuestion);
@@ -39,10 +43,11 @@ public abstract class ExaminerServiceImpl implements QuestionService {
     @Override
     public Question getRandomQuestion() {
         if (!questions.isEmpty()) {
-            Random random = new Random();
-            return questions.get(random.nextInt(questions.size()));
+            int index = random.nextInt(questions.size());
+            return questions.get(index);
+        } else {
+            throw new NoSuchElementException("Список вопросов пуст.");
         }
-        throw new IllegalStateException("Нет доступных вопросов.");
     }
 
     @Override
@@ -65,7 +70,7 @@ public abstract class ExaminerServiceImpl implements QuestionService {
         if (index >= 0 && index < questions.size()) {
             questions.set(index, updatedQuestion);
         } else {
-            throw new IndexOutOfBoundsException("Недопустимый индекс для обновления вопроса.");
+            throw new IllegalArgumentException("Некорректный индекс для обновления вопроса.");
         }
     }
 
