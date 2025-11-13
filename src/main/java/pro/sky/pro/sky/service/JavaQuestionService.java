@@ -11,6 +11,7 @@ import java.util.Random;
 public class JavaQuestionService implements QuestionService {
 
     private final List<Question> questions = new ArrayList<>();
+    private final Random random = new Random();
 
     @Override
     public void addQuestion(Question question) {
@@ -62,7 +63,6 @@ public class JavaQuestionService implements QuestionService {
         }
 
         List<Question> generatedExam = new ArrayList<>();
-        Random random = new Random();
         while (generatedExam.size() < count) {
             int nextIndex = random.nextInt(totalAvailableQuestions);
             Question question = questions.get(nextIndex);

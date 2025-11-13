@@ -19,10 +19,12 @@ public class JavaQuestionController {
         this.questionService = questionService;
     }
 
-
     @PostMapping("/add")
-    public String addQuestion(@RequestParam(required=true) String question, @RequestParam(required=true) String answer) {
-        Long id = UUID.randomUUID().getMostSignificantBits();
+    public String addQuestion(
+            @RequestParam String question,
+            @RequestParam String answer
+    ) {
+        UUID id = UUID.randomUUID();
         questionService.addQuestion(new Question(question, answer, id));
         return "Вопрос успешно добавлен!";
     }
@@ -32,11 +34,13 @@ public class JavaQuestionController {
         return questionService.getAllQuestions();
     }
 
-
     @DeleteMapping("/remove")
-    public String removeQuestion(@RequestParam(required=true) String question, @RequestParam(required=true) String answer) {
+    public String removeQuestion(
+            @RequestParam String question,
+            @RequestParam String answer
+    ) {
         boolean result = questionService.removeQuestion(question, answer);
-        if(result){
+        if (result) {
             return "Вопрос успешно удалён.";
         } else {
             return "Вопрос не найден.";
